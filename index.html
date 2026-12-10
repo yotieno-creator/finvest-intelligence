@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FINVEST Intelligence finance dashboard and stock market intelligence platform">
+  <title>FINVEST Intelligence | Market Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="FINVEST home">
+        <span class="brand-mark">F</span><span>FINVEST<span class="brand-light"> INTELLIGENCE</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-link" data-view="explorer"><span class="nav-icon">⌕</span>Stock explorer</button>
+        <button class="nav-link" data-view="watchlist"><span class="nav-icon">☆</span>Watchlist</button>
+        <button class="nav-link" data-view="portfolio"><span class="nav-icon">▤</span>Portfolio simulator</button>
+        <button class="nav-link" data-view="news"><span class="nav-icon">▧</span>Market news</button>
+        <button class="nav-link" data-view="alerts"><span class="nav-icon">♧</span>Price alerts</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="api-status"><span class="status-dot"></span><div><strong>Market connection</strong><small id="connectionLabel">Awaiting API key</small></div></div>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <div class="sidebar-foot">FINVEST INTELLIGENCE <span>Educational market research tool</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button>
+          <div><div class="eyebrow" id="pageEyebrow">MARKET OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <form class="global-search" id="globalSearchForm">
+            <span>⌕</span><input id="globalSearch" type="search" placeholder="Search company or ticker..." autocomplete="off">
+            <kbd>ENTER</kbd>
+          </form>
+          <button class="icon-button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+          <div class="avatar">FI</div>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <div class="notice" id="demoNotice"><strong>Connect your data:</strong> Add a Finnhub API key in Settings to retrieve live market information. Sample tickers below are for interface demonstration only and are clearly labelled.</div>
+
+        <section class="view active" id="view-dashboard">
+          <div class="welcome-row"><div><p class="muted">YOUR MARKET AT A GLANCE</p><h2>Market overview</h2><p class="subheading">Track selected equities, market activity and financial headlines.</p></div><div class="date-chip" id="todayLabel">--</div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Tracked symbols</span><span class="stat-icon">◈</span></div><strong id="statTracked">0</strong><small>Your watchlist coverage</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Portfolio value</span><span class="stat-icon">▤</span></div><strong id="statPortfolio">$0.00</strong><small>Simulated holdings value</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Portfolio return</span><span class="stat-icon">↗</span></div><strong id="statReturn">0.00%</strong><small>Based on entered purchase prices</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Active alerts</span><span class="stat-icon">♧</span></div><strong id="statAlerts">0</strong><small>Locally configured price alerts</small></article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h3>Featured stock performance</h3><p id="mainChartSubtitle">Select a stock to view its available price history</p></div><div class="chart-controls"><select id="chartSymbol" aria-label="Chart stock"><option value="AAPL">AAPL</option><option value="MSFT">MSFT</option><option value="NVDA">NVDA</option><option value="AMZN">AMZN</option><option value="GOOGL">GOOGL</option></select><select id="chartRange" aria-label="Chart range"><option value="1M">1 month</option><option value="3M">3 months</option><option value="6M">6 months</option><option value="1Y">1 year</option></select></div></div>
+              <div class="chart-wrap"><canvas id="mainChart"></canvas><div class="chart-empty" id="chartEmpty">Historical candles may require a Finnhub paid subscription.<br>Connect your API key to check availability.</div></div>
+            </article>
+            <article class="panel market-panel"><div class="panel-heading"><div><h3>Market pulse</h3><p>Latest available quote snapshots</p></div><span class="live-pill"><i></i> API DATA</span></div><div id="marketPulse" class="quote-list"></div></article>
+          </div>
+
+          <div class="content-grid lower-grid">
+            <article class="panel"><div class="panel-heading"><div><h3>Market movers</h3><p>Movement across your tracked symbols</p></div><button class="text-button" data-goto="explorer">Explore stocks →</button></div><div class="table-scroll"><table><thead><tr><th>Company</th><th>Price</th><th>Change</th><th>Change %</th><th></th></tr></thead><tbody id="moversTable"></tbody></table></div></article>
+            <article class="panel"><div class="panel-heading"><div><h3>Market headlines</h3><p>Latest general financial news</p></div><button class="text-button" data-goto="news">View all →</button></div><div id="dashboardNews" class="news-list compact-news"></div></article>
+          </div>
+          <article class="panel"><div class="panel-heading"><div><h3>Performance board</h3><p>Selected equities, based on latest quote changes</p></div></div><div id="heatmap" class="heatmap"></div></article>
+        </section>
+
+        <section class="view" id="view-explorer">
+          <div class="section-intro"><div><p class="muted">DISCOVER & ANALYSE</p><h2>Stock explorer</h2><p class="subheading">Search listed companies and inspect available market information.</p></div></div>
+          <div class="panel search-panel"><form id="stockSearchForm" class="stock-search"><span>⌕</span><input id="stockSearchInput" placeholder="Enter a company name or ticker symbol (e.g. Microsoft, MSFT)" required><button class="primary-button">Search stocks</button></form><div id="searchResults" class="search-results"></div></div>
+          <div id="stockDetail" class="stock-detail">
+            <div class="empty-state"><div class="empty-icon">⌕</div><h3>Find a company to get started</h3><p>Search by company name or ticker symbol to load its profile, quote and available financial information.</p></div>
+          </div>
+          <div class="content-grid compare-grid">
+            <article class="panel"><div class="panel-heading"><div><h3>Stock comparison</h3><p>Compare daily percentage changes for up to four symbols.</p></div></div><div class="compare-controls"><input id="compareSymbols" value="AAPL,MSFT,NVDA" aria-label="Symbols to compare"><button class="secondary-button" id="compareButton">Compare</button></div><div class="chart-wrap small-chart"><canvas id="compareChart"></canvas></div></article>
+            <article class="panel"><div class="panel-heading"><div><h3>Recently viewed</h3><p>Your latest company searches</p></div></div><div id="recentList" class="quote-list"></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-watchlist">
+          <div class="section-intro"><div><p class="muted">YOUR SELECTED MARKETS</p><h2>My watchlist</h2><p class="subheading">Keep an eye on companies you are researching.</p></div><button class="primary-button" data-goto="explorer">＋ Find stocks</button></div>
+          <article class="panel"><div class="panel-heading"><div><h3>Saved symbols</h3><p>Watchlist is stored in this browser.</p></div><button class="secondary-button" id="refreshWatchlist">Refresh quotes</button></div><div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Company</th><th>Price</th><th>Change</th><th>Change %</th><th>Action</th></tr></thead><tbody id="watchlistTable"></tbody></table></div><div id="watchlistEmpty" class="inline-empty">Your watchlist is empty. Search for a company and select “Add to watchlist”.</div></article>
+        </section>
+
+        <section class="view" id="view-portfolio">
+          <div class="section-intro"><div><p class="muted">EDUCATIONAL SIMULATOR</p><h2>Portfolio simulator</h2><p class="subheading">Model hypothetical holdings without placing trades or moving money.</p></div><button class="primary-button" id="openHoldingForm">＋ Add holding</button></div>
+          <div class="stats-grid portfolio-stats"><article class="stat-card"><div class="stat-top"><span>Estimated value</span><span class="stat-icon">▤</span></div><strong id="portfolioValue">$0.00</strong><small>Latest available prices</small></article><article class="stat-card"><div class="stat-top"><span>Cost basis</span><span class="stat-icon">◎</span></div><strong id="portfolioCost">$0.00</strong><small>Hypothetical purchase cost</small></article><article class="stat-card"><div class="stat-top"><span>Unrealised gain/loss</span><span class="stat-icon">↗</span></div><strong id="portfolioGain">$0.00</strong><small id="portfolioGainPct">0.00% return</small></article></div>
+          <div class="panel form-panel" id="holdingFormPanel" hidden><div class="panel-heading"><div><h3>Add simulated holding</h3><p>Enter a ticker, hypothetical purchase price and quantity.</p></div><button class="icon-button" id="closeHoldingForm" aria-label="Close">×</button></div><form id="holdingForm" class="form-grid"><label>Stock symbol<input id="holdingSymbol" placeholder="e.g. AAPL" required></label><label>Purchase price (USD)<input id="holdingPrice" type="number" min="0.0001" step="0.01" required></label><label>Quantity (shares)<input id="holdingQuantity" type="number" min="0.0001" step="any" required></label><div class="form-actions"><button class="primary-button">Save holding</button></div></form></div>
+          <article class="panel"><div class="panel-heading"><div><h3>My simulated holdings</h3><p>Values are estimates and may be delayed or unavailable.</p></div></div><div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Quantity</th><th>Purchase price</th><th>Latest price</th><th>Market value</th><th>Gain / loss</th><th></th></tr></thead><tbody id="portfolioTable"></tbody></table></div><div id="portfolioEmpty" class="inline-empty">No simulated holdings yet. Add a holding to begin tracking a hypothetical portfolio.</div></article>
+          <p class="disclaimer">This portfolio is a learning simulator only. It does not execute trades, provide brokerage services or constitute investment advice.</p>
+        </section>
+
+        <section class="view" id="view-news">
+          <div class="section-intro"><div><p class="muted">FINANCIAL INTELLIGENCE</p><h2>Market news</h2><p class="subheading">Headlines and summaries retrieved from Finnhub.</p></div><button class="secondary-button" id="refreshNews">Refresh news</button></div>
+          <div class="news-filters"><button class="filter-chip active" data-category="general">General</button><button class="filter-chip" data-category="forex">Forex</button><button class="filter-chip" data-category="crypto">Crypto</button><button class="filter-chip" data-category="merger">Mergers</button></div>
+          <div id="newsGrid" class="news-grid"></div>
+        </section>
+
+        <section class="view" id="view-alerts">
+          <div class="section-intro"><div><p class="muted">PERSONAL MONITORING</p><h2>Price alerts</h2><p class="subheading">Set hypothetical price thresholds and monitor available quotes.</p></div><button class="primary-button" id="openAlertForm">＋ Create alert</button></div>
+          <div class="panel form-panel" id="alertFormPanel" hidden><div class="panel-heading"><div><h3>Configure price alert</h3><p>Choose a ticker, target price and condition.</p></div><button class="icon-button" id="closeAlertForm" aria-label="Close">×</button></div><form id="alertForm" class="form-grid"><label>Stock symbol<input id="alertSymbol" placeholder="e.g. MSFT" required></label><label>Target price (USD)<input id="alertTarget" type="number" min="0.0001" step="0.01" required></label><label>Condition<select id="alertCondition"><option value="above">Price rises to or above</option><option value="below">Price falls to or below</option></select></label><div class="form-actions"><button class="primary-button">Save alert</button></div></form></div>
+          <div class="panel"><div class="panel-heading"><div><h3>Configured alerts</h3><p>Alerts are checked when quotes are refreshed.</p></div><button class="secondary-button" id="checkAlerts">Check prices</button></div><div id="alertsList"></div><div id="alertsEmpty" class="inline-empty">No price alerts configured.</div></div>
+          <div class="panel notification-panel"><div class="panel-heading"><div><h3>In-app notifications</h3><p>Triggered alert history for this browser.</p></div></div><div id="notificationsList" class="notification-list"></div></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="section-intro"><div><p class="muted">APPLICATION PREFERENCES</p><h2>Settings</h2><p class="subheading">Configure your API connection and interface preferences.</p></div></div>
+          <article class="panel settings-panel"><div><h3>Finnhub API connection</h3><p class="muted">Your key is stored in this browser only. It remains visible to anyone inspecting the frontend source or network requests.</p></div><form id="apiForm" class="api-form"><label for="apiKeyInput">Finnhub API key</label><div class="api-input-row"><input id="apiKeyInput" type="password" placeholder="Paste your Finnhub API key" autocomplete="off"><button class="primary-button">Save key</button></div><div class="settings-actions"><button type="button" class="text-button" id="testApi">Test connection</button><button type="button" class="text-button danger-text" id="clearApi">Remove saved key</button></div><p id="apiMessage" class="form-message" role="status"></p></form></article>
+          <article class="panel settings-panel"><div><h3>Display preferences</h3><p class="muted">Choose the interface appearance.</p></div><div class="setting-row"><span>Dark appearance</span><label class="switch"><input type="checkbox" id="darkModeSetting"><span></span></label></div></article>
+          <article class="panel settings-panel"><div><h3>Data and privacy</h3><p class="muted">Watchlists, simulated holdings, recent searches, alerts and preferences are saved in localStorage on this device.</p></div><button class="secondary-button danger-outline" id="clearLocalData">Clear locally saved application data</button></article>
+          <article class="panel"><h3>API availability notes</h3><ul class="notes-list"><li>Finnhub free-tier request limits apply. The app caches selected requests to reduce repeated calls.</li><li>Historical stock candles and some advanced fundamentals may require a paid subscription.</li><li>Quote availability depends on the exchange, symbol and subscription entitlements.</li><li>Market movers are calculated only from symbols currently in your watchlist; they are not an official exchange-wide leaderboard.</li><li>No unsupported value is replaced with fabricated market data.</li></ul><p class="muted small">Documentation: <a href="https://finnhub.io/docs/api" target="_blank" rel="noopener">Finnhub API documentation</a>.</p></article>
+        </section>
+        <footer class="app-footer">FINVEST INTELLIGENCE <span>Market data is provided by Finnhub where available. For educational and informational use.</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
